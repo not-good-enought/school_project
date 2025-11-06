@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Розклад занять</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Inter", sans-serif;
+            background: #d9d9d9;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Верхнє меню */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 10px 30px;
+            border-bottom: 1px solid #ccc;
+        }
+        header nav {
+            display: flex;
+            gap: 20px;
+        }
+        header nav a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .date-nav button {
+            background: #eee;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+        }
+
+        /* Основний контейнер */
+        .main {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        /* Ліва колонка з розкладом */
+        .schedule {
+            flex: 1;
+            padding: 30px;
+            position: relative;
+        }
+
+        .day-label {
+            display: inline-block;
+            background: #e6fff0;
+            color: #007a33;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Картка уроку */
+        .lesson-card {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            width: 350px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .lesson-card:hover {
+            transform: scale(1.02);
+        }
+
+        .lesson-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lesson-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .lesson-progress {
+            border-radius: 15px;
+            padding: 3px 10px;
+            font-size: 0.9rem;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .progress-red { background: #e74c3c; }
+        .progress-green { background: #2ecc71; }
+        .progress-yellow { background: #f1c40f; color: #333; }
+
+        .lesson-body {
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        .lesson-footer {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .zoom-btn {
+            background: #00b894;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 5px 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .teacher {
+            color: #2e86de;
+            font-size: 0.9rem;
+        }
+
+        /* Панель праворуч */
+        .side-panel {
+            width: 0;
+            transition: width 0.3s ease;
+            overflow: hidden;
+            background: #f8f8f8;
+            border-left: 1px solid #ccc;
+            padding: 0 20px;
+        }
+
+        .side-panel.open {
+            width: 350px;
+            padding-top: 30px;
+        }
+
+        .panel-content {
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .side-panel.open .panel-content {
+            opacity: 1;
+        }
+
+        .panel-content h3 {
+            margin-top: 0;
+        }
+
+        .panel-icons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 1.4rem;
+        }
+
+        .panel-icons span {
+            cursor: pointer;
+        }
+
+        .panel-icons .active {
+            color: red;
+        }
+
+        .comment {
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Іконки */
+        .icon {
+            font-size: 1.3rem;
+            vertical-align: middle;
+        }
+
+        @media (max-width: 900px) {
+            .main {
+                flex-direction: column;
+            }
+            .side-panel {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid #ccc;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <nav>
+        <a href="#">Ефективність</a>
+        <a href="#" style="font-weight:bold; color:#00994d;">Розклад</a>
+        <a href="#">Завдання та заліки</a>
+        <a href="#">Інше</a>
+        <a href="#">Фільтри</a>
+    </nav>
+    <div class="date-nav">
+        <button id="prev">←</button>
+        <span><strong>9 червня</strong></span>
+        <button id="next">→</button>
+    </div>
+</header>
+
+<div class="main">
+    <div class="schedule">
+        <span class="day-label">Понеділок</span>
+
+        <!-- Математика -->
+        <div class="lesson-card" data-lesson="math">
+            <div class="lesson-header">
+                <div class="lesson-name">Математика</div>
+                <div class="lesson-progress progress-red" data-progress="27%">27% рівня B</div>
+            </div>
+            <div class="lesson-body">Група: 27</div>
+            <div class="lesson-footer">
+                <button class="zoom-btn">Zoom</button>
+                <div class="teacher">Абрамчук В.В., Греков О.А., Вавренюк Т.П.</div>
+            </div>
+        </div>
+
+        <!-- Біологія -->
+        <div class="lesson-card" data-lesson="bio">
+            <div class="lesson-header">
+                <div class="lesson-name">Біологія</div>
+                <div class="lesson-progress progress-green" data-progress="89%">89% рівня C</div>
+            </div>
+            <div class="lesson-body">Група: Мачу-Пікчу</div>
+            <div class="lesson-footer">
+                <button class="zoom-btn">Zoom</button>
+                <div class="teacher">Рябій В.С., Чумак К.В.</div>
+            </div>
+        </div>
+
+        <!-- Фізика -->
+        <div class="lesson-card" data-lesson="phys">
+            <div class="lesson-header">
+                <div class="lesson-name">Фізика</div>
+                <div class="lesson-progress progress-yellow" data-progress="60%">60% рівня B</div>
+            </div>
+            <div class="lesson-body">Група: Тесла</div>
+            <div class="lesson-footer">
+                <button class="zoom-btn">Zoom</button>
+                <div class="teacher">Вавренюк Р.М.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель праворуч -->
+    <div class="side-panel" id="sidePanel">
+        <div class="panel-content" id="panelContent">
+            <h3 id="panelTitle">Математика</h3>
+            <p><strong>Тема:</strong> Вивчення властивостей тіл обертання. Площа бічної поверхні циліндра та конуса. Об’єм циліндра.</p>
+            <div class="panel-icons">
+                <span id="heart">❤️</span>
+                <span id="check">✅</span>
+            </div>
+            <p class="comment">Гарно працював на занятті!</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const sidePanel = document.getElementById('sidePanel');
+    const panelContent = document.getElementById('panelContent');
+    const heart = document.getElementById('heart');
+    const check = document.getElementById('check');
+
+    // Відкриття панелі при кліку на відсотки
+    document.querySelectorAll('.lesson-progress').forEach(el => {
+        el.addEventListener('click', () => {
+            sidePanel.classList.add('open');
+            panelContent.querySelector('#panelTitle').textContent = el.closest('.lesson-card').querySelector('.lesson-name').textContent;
+        });
+    });
+
+    // Закриття панелі при повторному натисканні поза нею
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.lesson-progress') && !e.target.closest('.side-panel')) {
+            sidePanel.classList.remove('open');
+        }
+    });
+
+    // Іконки
+    heart.addEventListener('click', () => heart.classList.toggle('active'));
+    check.addEventListener('click', () => check.classList.toggle('active'));
+</script>
+
+</body>
+</html>

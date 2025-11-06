@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Інтерактивний Розклад Занять</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* CSS START */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .main-header {
+            background-color: white;
+            color: #333;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-header .nav-link {
+            color: #6c757d;
+        }
+        .main-header .nav-link.active {
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .logo-text {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        /* Main Layout */
+        .main-container {
+            flex-grow: 1;
+        }
+
+        /* Sidebar (Leftmost vertical menu) */
+        .sidebar {
+            width: 70px;
+            background-color: #ffffff;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+        }
+        .sidebar .nav-link { color: #a0a0a0 !important; }
+
+        /* Content Area */
+        .content-area {
+            background-color: #f0f0f0;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .left-panel {
+            flex-basis: 55%;
+        }
+
+        /* Right Panel: Fixed height and scrollable content */
+        .right-panel {
+            flex-basis: 45%;
+            background-color: #f0f0f0;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+            border-radius: 15px;
+        }
+
+        /* Timeline */
+        .timeline {
+            width: 30px;
+            padding-top: 10px;
+        }
+        .timeline-item {
+            height: 60px;
+            border-left: 2px solid #ccc;
+            position: relative;
+            font-size: 10px;
+            color: #6c757d;
+            text-align: right;
+            padding-right: 5px;
+        }
+
+        /* Subject Cards */
+        .subject-cards {
+            padding-top: 10px;
+        }
+
+        .subject-card {
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .subject-card:hover, .subject-card.active-card {
+            background-color: #e9ecef;
+        }
+        .subject-card .card-body {
+            padding: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Card Elements */
+        .card-subject-info {
+            flex-grow: 1;
+            text-align: center;
+            border-right: 1px solid #dee2e6;
+            padding-right: 10px;
+        }
+        .card-subject-info h5 {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        .card-subject-info small {
+            color: #6c757d;
+        }
+        .card-details {
+            width: 45%;
+            padding-left: 10px;
+        }
+
+        /* Level Badge */
+        .level-badge {
+            cursor: pointer; /* To trigger the task view */
+            font-size: 0.9em;
+            font-weight: bold;
+            padding: 0.3em 0.6em;
+            border-radius: 50rem;
+        }
+        .bg-red { background-color: #dc3545; color: white; }
+        .bg-green { background-color: #28a745; color: white; }
+        .bg-yellow { background-color: #ffc107; color: white; }
+
+        .instructor-link {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #007bff;
+            text-decoration: none;
+            display: block;
+            line-height: 1.2;
+        }
+
+        /* Task Details (Frame 3) */
+        .task-group {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background-color: white;
+            overflow: hidden;
+        }
+        .task-main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: #e9ecef;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .task-step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            cursor: pointer;
+        }
+        .task-detail-item {
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin: 10px;
+        }
+
+        /* Feedback Panel (Frame 5) */
+        #content-feedback .card {
+            border-left: 5px solid #28a745;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        #content-feedback .card-body {
+            padding: 15px;
+        }
+        .feedback-icons {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            padding-left: 15px;
+            font-size: 1.5rem;
+        }
+        /* CSS END */
+    </style>
+</head>
+<body>
+
+<header class="main-header d-flex justify-content-between align-items-center py-2 px-3">
+    <div class="d-flex align-items-center">
+        <span class="logo-text me-4">А</span>
+        <nav class="main-nav">
+            <ul class="nav">
+                <li class="nav-item"><a class="nav-link" href="#">Ефективність</a></li>
+                <li class="nav-item"><a class="nav-link active" href="#">Розклад</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Завдання та заліки</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Інше</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#">Дія 1</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div class="d-flex align-items-center">
+        <a href="#" class="nav-link me-3"><i class="bi bi-funnel"></i> Фільтри</a>
+        <a href="#" class="nav-link"><i class="bi bi-gear"></i></a>
+    </div>
+</header>
+
+<div class="d-flex main-container">
+
+    <aside class="sidebar p-3 text-center">
+        <nav>
+            <ul class="nav flex-column">
+                <li class="nav-item mb-4"><a class="nav-link" href="#" title="Головна"><i class="bi bi-house-door-fill fs-4"></i></a></li>
+                <li class="nav-item mb-4"><a class="nav-link" href="#" title="Профіль"><i class="bi bi-person-fill fs-4"></i></a></li>
+                <li class="nav-item mb-4"><a class="nav-link" href="#" title="Пошта"><i class="bi bi-envelope-fill fs-4"></i></a></li>
+                <li class="nav-item mb-4"><a class="nav-link" href="#" title="Організація"><i class="bi bi-building-fill fs-4"></i></a></li>
+                <li class="nav-item mb-4"><a class="nav-link" href="#" title="Користувачі"><i class="bi bi-person-lines-fill fs-4"></i></a></li>
+                <li class="nav-item mb-4"><a class="nav-link" href="#" title="Фінанси"><i class="bi bi-wallet-fill fs-4"></i></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="content-area flex-grow-1 p-4 d-flex">
+
+        <section class="left-panel pe-4 d-flex">
+            <div class="timeline me-3">
+                <div class="timeline-item">hh:mm</div>
+                <div class="timeline-item"></div>
+                <div class="timeline-item">hh:mm</div>
+                <div class="timeline-item"></div>
+                <div class="timeline-item">hh:mm</div>
+                <div class="timeline-item"></div>
+                <div class="timeline-item">hh:mm</div>
+                <div class="timeline-item"></div>
+                <div class="timeline-item">hh:mm</div>
+                <div class="timeline-item"></div>
+                <div class="timeline-item">hh:mm</div>
+                <div class="timeline-item"></div>
+            </div>
+
+            <div class="subject-cards flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <button class="btn btn-light rounded-pill px-4 fw-bold">Понеділок</button>
+                    <div class="date-nav d-flex align-items-center">
+                        <button class="btn btn-light rounded-circle me-2"><i class="bi bi-arrow-left-short"></i></button>
+                        <span class="fs-5 fw-bold me-2">9 Червня</span>
+                        <button class="btn btn-light rounded-circle me-3"><i class="bi bi-calendar"></i></button>
+                        <button class="btn btn-light rounded-circle"><i class="bi bi-arrow-right-short"></i></button>
+                    </div>
+                </div>
+
+                <article class="card subject-card mb-3" data-card-id="math" data-content-type="feedback">
+                    <div class="card-body">
+                        <div class="card-subject-info">
+                            <h5 class="mb-0">Математика</h5>
+                            <p class="mb-0"><small>27 Заняття в групах</small></p>
+                            <div class="dropdown mt-1">
+                                <button class="btn btn-sm btn-success dropdown-toggle py-0" type="button" data-bs-toggle="dropdown">
+                                    Zoom
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-details">
+                                <span class="badge level-badge bg-red mb-1 d-flex justify-content-between align-items-center" data-action="task">
+                                    27% рівня B <i class="bi bi-chevron-right ms-2"></i>
+                                </span>
+                            <a href="mailto:abramchuk@example.com" class="instructor-link">Абрамчук В.В.</a>
+                            <a href="mailto:grekov@example.com" class="instructor-link">Греков О.А.</a>
+                            <a href="mailto:vavrenyuk@example.com" class="instructor-link">Вавренюк Т.П.</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card subject-card mb-3" data-card-id="biology" data-content-type="task">
+                    <div class="card-body">
+                        <div class="card-subject-info">
+                            <h5 class="mb-0">Біологія</h5>
+                            <p class="mb-0"><small>Мачу-Пікчу</small></p>
+                            <div class="dropdown mt-1">
+                                <button class="btn btn-sm btn-success dropdown-toggle py-0" type="button" data-bs-toggle="dropdown">
+                                    Zoom
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-details">
+                                <span class="badge level-badge bg-green mb-1 d-flex justify-content-between align-items-center" data-action="task">
+                                    89% рівня С <i class="bi bi-chevron-right ms-2"></i>
+                                </span>
+                            <a href="mailto:ryabchiy@example.com" class="instructor-link">Рябчій В.С</a>
+                            <a href="mailto:chumak@example.com" class="instructor-link">Чумак К. В.</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card subject-card mb-3" data-card-id="physics" data-content-type="feedback">
+                    <div class="card-body">
+                        <div class="card-subject-info">
+                            <h5 class="mb-0">Фізика</h5>
+                            <p class="mb-0"><small>Тесла</small></p>
+                            <div class="dropdown mt-1">
+                                <button class="btn btn-sm btn-success dropdown-toggle py-0" type="button" data-bs-toggle="dropdown">
+                                    Zoom
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-details">
+                                <span class="badge level-badge bg-yellow mb-1 d-flex justify-content-between align-items-center" data-action="task">
+                                    60% рівня B <i class="bi bi-chevron-right ms-2"></i>
+                                </span>
+                            <a href="mailto:vavrenyuk_m@example.com" class="instructor-link">Вавренюк Р.М.</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="right-panel flex-grow-1 ps-4" id="dynamic-content">
+
+            <div id="content-task" class="content-view d-none">
+
+                <div class="task-group">
+                    <div class="task-main-header">
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-light text-dark px-3 py-1 border rounded-pill me-3">28.05.25</span>
+                            <h5 class="card-title mb-0 fw-bold">Тіла обертання</h5>
+                        </div>
+                        <span class="badge bg-secondary rounded-pill">B</span>
+                    </div>
+
+                    <div class="task-step-header" data-step-id="step-6">
+                        <span class="text-muted fw-bold">Крок 6/6</span>
+                        <i class="bi bi-chevron-up"></i>
+                    </div>
+                    <div class="task-step-body" id="step-6-body">
+                        <div class="task-detail-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-danger text-white px-3 py-1 rounded">23.05.25</span>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-warning text-dark me-2 px-3 py-1 rounded">5/10</span>
+                                    <a href="mailto:abramchuk@example.com" class="instructor-link">Абрамчук В.В.</a>
+                                </div>
+                            </div>
+                            <p class="mb-0 text-dark" style="font-size: 0.9rem;">У зошиті використовувати циркуль та лінійку побудуй конус, при побудові керуйся інструкціями у файлі за <a href="#" class="text-decoration-none fw-bold">посиланням</a> результат виконання надішли на електронну пошту викладача.</p>
+                        </div>
+
+                        <div class="task-detail-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-danger text-white px-3 py-1 rounded">21.05.25</span>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-danger text-white me-2 px-3 py-1 rounded">3/10</span>
+                                    <a href="mailto:abramchuk@example.com" class="instructor-link">Абрамчук В.В.</a>
+                                </div>
+                            </div>
+                            <p class="mb-0 text-dark" style="font-size: 0.9rem;">У зошиті використовувати циркуль та лінійку побудуй конус, при побудові керуйся інструкціями у файлі за <a href="#" class="text-decoration-none fw-bold">посиланням</a> результат виконання надішли на електронну пошту викладача.</p>
+                        </div>
+                    </div>
+
+                    <div class="task-step-header" data-step-id="step-5">
+                        <span class="text-muted fw-bold">Крок 5/6</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </div>
+                    <div class="task-step-body d-none" id="step-5-body">
+                        <div class="task-detail-item">
+                            <p class="mb-0 text-dark" style="font-size: 0.9rem;">Деталі для кроку 5/6</p>
+                        </div>
+                    </div>
+
+                    <div class="task-step-header" data-step-id="step-4">
+                        <span class="text-muted fw-bold">Крок 4/6</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </div>
+                    <div class="task-step-body d-none" id="step-4-body">
+                        <div class="task-detail-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-danger text-white px-3 py-1 rounded">23.05.25</span>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-warning text-dark me-2 px-3 py-1 rounded">5/10</span>
+                                    <a href="mailto:abramchuk@example.com" class="instructor-link">Абрамчук В.В.</a>
+                                </div>
+                            </div>
+                            <p class="mb-0 text-dark" style="font-size: 0.9rem;">У зошиті використовувати циркуль та лінійку побудуй конус, при побудові керуйся інструкціями у файлі за <a href="#" class="text-decoration-none fw-bold">посиланням</a> результат виконання надішли на електронну пошту викладача.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-feedback" class="content-view d-none">
+                <div class="card p-3 d-flex flex-row justify-content-between">
+                    <div class="flex-grow-1">
+                        <p class="mb-1 fw-bold">Вивчення властивостей тіл обертання.</p>
+                        <p class="mb-1"><small>Площа бічної поверхні циліндра та конуса.</small></p>
+                        <p class="mb-3"><small>Об'єм циліндра.</small></p>
+                        <p class="mb-0 text-success fw-bold">Гарно працював на занятті !</p>
+                    </div>
+                    <div class="feedback-icons">
+                        <i class="bi bi-heart-fill text-danger"></i>
+                        <i class="bi bi-check-square-fill text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // JavaScript START
+    document.addEventListener('DOMContentLoaded', () => {
+        const subjectCards = document.querySelectorAll('.subject-card');
+        const contentViews = document.querySelectorAll('.content-view');
+        const levelBadges = document.querySelectorAll('.level-badge');
+
+        const contentMap = {
+            'task': 'content-task',
+            'feedback': 'content-feedback'
+        };
+
+        // Tracks the last active card for visual state management
+        let activeCardId = null;
+
+        function showContent(contentType) {
+            const contentId = contentMap[contentType];
+            contentViews.forEach(view => {
+                view.classList.add('d-none');
+            });
+            const selectedContent = document.getElementById(contentId);
+            if (selectedContent) {
+                selectedContent.classList.remove('d-none');
+            }
+        }
+
+        function setActiveCard(cardElement, shouldShowTask = false) {
+            // 1. Manage active visual state
+            subjectCards.forEach(c => c.classList.remove('active-card'));
+            if (cardElement) {
+                cardElement.classList.add('active-card');
+                activeCardId = cardElement.getAttribute('data-card-id');
+            } else {
+                activeCardId = null;
+            }
+
+            // 2. Determine content to show
+            if (cardElement) {
+                const defaultContentType = cardElement.getAttribute('data-content-type');
+                // If clicked on the card itself, show the default type (Frame 5/Feedback)
+                // If triggered by a badge click, show Task (Frame 3)
+                const contentToShow = shouldShowTask ? 'task' : defaultContentType;
+                showContent(contentToShow);
+            }
+        }
+
+        // A. Click on the entire card (Frame 5/Feedback behavior)
+        subjectCards.forEach(card => {
+            card.addEventListener('click', () => {
+                setActiveCard(card, false); // false means show default content (Feedback/Frame 5)
+            });
+        });
+
+        // B. Click on the Level Badge (Frame 3/Task behavior)
+        levelBadges.forEach(badge => {
+            badge.addEventListener('click', (event) => {
+                event.stopPropagation(); // Prevent the main card click event from firing
+                const card = badge.closest('.subject-card');
+                setActiveCard(card, true); // true means force Task content (Frame 3)
+            });
+        });
+
+        // C. Hover on the card (Frame 5/Feedback behavior) - only for visual feedback, click determines final state
+        subjectCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                // Only show hover effect and content if no card is actively selected,
+                // OR if the current card is the active card
+                if (!document.querySelector('.subject-card.active-card') || card.classList.contains('active-card')) {
+                    setActiveCard(card, false);
+                }
+            });
+            card.addEventListener('mouseleave', () => {
+                // Remove hover visual effect only
+                card.classList.remove('active-card');
+                // Optional: You could hide the panel here, but usually it stays visible.
+            });
+        });
+
+
+        // D. Toggle logic for nested task steps
+        document.querySelectorAll('.task-step-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const stepId = header.getAttribute('data-step-id');
+                const content = document.getElementById(`${stepId}-body`);
+                const icon = header.querySelector('.bi');
+
+                if (content && icon) {
+                    content.classList.toggle('d-none');
+                    if (content.classList.contains('d-none')) {
+                        icon.classList.replace('bi-chevron-up', 'bi-chevron-down');
+                    } else {
+                        icon.classList.replace('bi-chevron-down', 'bi-chevron-up');
+                    }
+                }
+            });
+        });
+
+        // Initialize: Set the first card (Математика) active and show its default content (Feedback)
+        const defaultCard = document.querySelector('.subject-card[data-card-id="math"]');
+        if (defaultCard) {
+            defaultCard.click();
+        }
+    });
+    // JavaScript END
+</script>
+</body>
+</html>
